@@ -108,7 +108,7 @@ class Database
             error_log("=== SaveCustomGlyph START ===");
             error_log("UserID: $userId | Title: $title | Description: $description");
 
-            // step 1 - Validate userId
+            // step 1 - Validate userId (still validate even though canon doesn't store it)
             $stmt = $conn->prepare("SELECT COUNT(*) FROM glyph_users WHERE user_id = ?");
             $stmt->execute([$userId]);
             if ($stmt->fetchColumn() == 0) {
@@ -130,18 +130,18 @@ class Database
             }
             error_log("Input validation passed: " . count($components) . " components");
 
-            // step 2 - Insert glyph_custom
+            // step 2 - Insert into glyph_canon (for testing purposes)
             $stmt = $conn->prepare("
-            INSERT INTO glyph_custom (title, description, glyph_users_user_id, likes) 
-            VALUES (?, ?, ?, 0)
+            INSERT INTO glyph_canon (title, description) 
+            VALUES (?, ?)
         ");
-            $stmt->execute([$title, $description, $userId]);
+            $stmt->execute([$title, $description]);
             $glyph_id = (int)$conn->lastInsertId();
 
             if ($glyph_id <= 0) {
-                throw new Exception("Failed to insert glyph_custom (no glyph_id returned)");
+                throw new Exception("Failed to insert glyph_canon (no glyph_id returned)");
             }
-            error_log("Inserted glyph_custom: glyph_id=$glyph_id");
+            error_log("Inserted glyph_canon: glyph_id=$glyph_id");
 
             // step 3 - Insert components
             $component_ids = [];
@@ -169,12 +169,12 @@ class Database
                 error_log("Inserted glyph_component: id=$cid | type={$component['type']} | size={$component['size']} | coords={$component['coordinates']}");
             }
 
-            // step 4 - Link glyph_custom to glyph_components
+            // step 4 - Link glyph_canon to glyph_components
             foreach ($component_ids as $cid) {
                 error_log("Linking glyph_id=$glyph_id to component_id=$cid");
 
                 $stmt = $conn->prepare("
-                INSERT INTO glyph_custom_has_components (glyph_custom_glyph_id, glyph_components_component_id) 
+                INSERT INTO glyph_canon_has_components (glyph_canon_glyph_id, glyph_components_component_id) 
                 VALUES (?, ?)
             ");
                 $stmt->execute([$glyph_id, $cid]);

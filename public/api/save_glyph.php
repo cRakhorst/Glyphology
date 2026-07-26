@@ -26,11 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Zet content type
 header('Content-Type: application/json');
 
-// Debug: Log the request method and session status
-error_log("Request method: " . $_SERVER['REQUEST_METHOD'] . " on line 25");
-error_log("Session ID: " . session_id() . " on line 26");
-error_log("User ID in session: " . (isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 'NOT SET') . " on line 27");
-
 // Alleen POST requests toestaan
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -59,9 +54,34 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// Enforce per-user cooldown: require at least 120 seconds between glyph creations
+$userId = $_SESSION['user_id'];
+$cooldownSeconds = 120; // 2 minutes
+$lastTimestamps = $_SESSION['last_glyph_created_at'] ?? [];
+$lastForUser = 0;
+if (is_array($lastTimestamps)) {
+    $lastForUser = isset($lastTimestamps[$userId]) ? (int)$lastTimestamps[$userId] : 0;
+} else {
+    // Backwards-compat: if stored as single value, treat as global timestamp
+    $lastForUser = (int)$_SESSION['last_glyph_created_at'];
+}
+
+if ($lastForUser > 0) {
+    $elapsed = time() - $lastForUser;
+    if ($elapsed < $cooldownSeconds) {
+        $wait = $cooldownSeconds - $elapsed;
+        http_response_code(429);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Please wait ' . $wait . ' seconds before creating another glyph.'
+        ]);
+        exit;
+    }
+}
+
 // Lees JSON input
 $input = file_get_contents('php://input');
-error_log("Raw input: " . $input);
+// error_log("Raw input: " . $input);
 
 $data = json_decode($input, true);
 
@@ -94,19 +114,19 @@ $components = $data['components'];
 // Extra validation
 if (empty($title) || empty($description)) {
     echo json_encode(['success' => false, 'message' => 'Title and description are necessary']);
-    error_log("Title or description is empty: title='$title', description='$description'");
+    // error_log("Title or description is empty: title='$title', description='$description'");
     exit;
 }
 
 if (strlen($title) > 30) {
     echo json_encode(['success' => false, 'message' => 'Title cannot exceed 30 characters']);
-    error_log("Title exceeds 30 characters: '$title'");
+    // error_log("Title exceeds 30 characters: '$title'");
     exit;
 }
 
 if (strlen($description) > 150) {
     echo json_encode(['success' => false, 'message' => 'Description cannot exceed 150 characters']);
-    error_log("Description exceeds 150 characters: '$description'");
+    // error_log("Description exceeds 150 characters: '$description'");
     exit;
 }
 
@@ -138,6 +158,12 @@ try {
     $result = Database::saveCustomGlyph($title, $description, $components, $userId);
 
     if ($result['success']) {
+        // Record the time of successful glyph creation for cooldown enforcement
+        if (!isset($_SESSION['last_glyph_created_at']) || !is_array($_SESSION['last_glyph_created_at'])) {
+            $_SESSION['last_glyph_created_at'] = [];
+        }
+        $_SESSION['last_glyph_created_at'][$userId] = time();
+
         echo json_encode([
             'success' => true,
             'message' => 'Glyph successfully saved',

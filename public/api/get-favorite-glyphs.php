@@ -19,7 +19,7 @@ try {
     }
 
     $userId = (int)$_SESSION['user_id'];
-    error_log("[get-favorite-glyphs.php] Fetching favorite glyphs for user ID: $userId");
+    // error_log("[get-favorite-glyphs.php] Fetching favorite glyphs for user ID: $userId");
 
     // Check if this is a request for total count only
     if (!isset($_GET['position'])) {
@@ -40,7 +40,7 @@ try {
 
     // Handle position-specific request
     $position = (int)$_GET['position'];
-    error_log("[get-favorite-glyphs.php] Fetching glyph at position: $position");
+    // error_log("[get-favorite-glyphs.php] Fetching glyph at position: $position");
 
     $favoriteGlyphs = Database::getUserFavoriteGlyphs($userId);
     if ($favoriteGlyphs === false || $favoriteGlyphs === []) {
@@ -48,7 +48,7 @@ try {
         $favoriteGlyphs = [];
     }
 
-    error_log("[get-favorite-glyphs.php] Retrieved " . count($favoriteGlyphs) . " favorite glyphs");
+    // error_log("[get-favorite-glyphs.php] Retrieved " . count($favoriteGlyphs) . " favorite glyphs");
 
     // Check if position exists
     if ($position < 0 || $position >= count($favoriteGlyphs)) {
@@ -64,7 +64,7 @@ try {
     $glyph = $favoriteGlyphs[$position];
     $glyphId = $glyph['glyph_id'];
 
-    error_log("[get-favorite-glyphs.php] Found glyph at position $position: ID $glyphId");
+    // error_log("[get-favorite-glyphs.php] Found glyph at position $position: ID $glyphId");
 
     // The glyph data already includes title, description, username from getUserFavoriteGlyphs
     // Now we just need to fetch the components
@@ -74,7 +74,7 @@ try {
         $components = [];
     }
 
-    error_log("[get-favorite-glyphs.php] Found " . count($components) . " components for glyph ID $glyphId");
+    // error_log("[get-favorite-glyphs.php] Found " . count($components) . " components for glyph ID $glyphId");
 
     // Check if user has favorited this glyph (should be true since it's in favorites)
     $isFavorited = Database::hasUserFavoritedGlyph($userId, $glyphId);

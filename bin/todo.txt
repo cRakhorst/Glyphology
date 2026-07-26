@@ -2,8 +2,6 @@
 
 
 1. MUST HAVE
-ban users who misuse the website by blocking their ip adress (check claude output)
-MAKE A PATCH NOTES PAGE
 fix heart icon not filled in when liked on popular page
 make small laptop responsive
 make phone responsive
@@ -17,7 +15,9 @@ like glyph combos
 sort combos in likes
 make favorites page for combos
 make all the forward and back arrows have a function
+make a patch notes page
 make an admin page
+ban users who misuse the website by blocking their ip adress (check claude output)
 
 2. SHOULD HAVE
 log every error

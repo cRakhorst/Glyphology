@@ -15,12 +15,12 @@ if ($logDir && is_dir($logDir) && is_writable($logDir)) {
 
 try {
     $position = isset($_GET['position']) ? (int)$_GET['position'] : 0;
-    error_log("[get-glyph-from-position.php] Starting request for position: $position");
+    // error_log("[get-glyph-from-position.php] Starting request for position: $position");
     
-    error_log("[get-glyph-from-position.php] Log directory set to: " . $logDir);
+    // error_log("[get-glyph-from-position.php] Log directory set to: " . $logDir);
     
     $glyphs = Database::getGlyphFromTopPosition($position);
-    error_log("[get-glyph-from-position.php] Result from getGlyphFromTopPosition: " . print_r($glyphs, true));
+    // error_log("[get-glyph-from-position.php] Result from getGlyphFromTopPosition: " . print_r($glyphs, true));
 
     if (!$glyphs) {
         error_log("[get-glyph-from-position.php] No glyphs found for position $position");
