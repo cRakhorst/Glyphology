@@ -29,5 +29,5 @@ spl_autoload_register(function (string $class): void {
 });
 
 require_once ROOT_PATH . '/src/classes/functions.php';
-$db = new Database();
+// $db = new Database();
 session_start();
