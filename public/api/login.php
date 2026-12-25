@@ -6,6 +6,7 @@ use App\Controllers\AuthController;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
 use App\Validators\LoginValidator;
+use App\Validators\registerValidator;
 
 header('Content-Type: application/json');
 
@@ -19,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $pdo = (new Database())->connect();
 $controller = new AuthController(
     new AuthService(new UserRepository($pdo)),
-    new LoginValidator()
+    new LoginValidator(),
+    new registerValidator()
 );
 $controller->login();
